@@ -1,25 +1,20 @@
 package br.com.sgp.api.model;
 
 import java.time.LocalDate;
-import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import br.com.sgp.api.enums.UsuarioStatus;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;      
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -46,9 +41,11 @@ public class Usuario {
   @Column(nullable = false, unique = true) //tornando obrigatorio e único 
   private String email;
   
-  @Pattern(regexp = "^(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{1,19}$")
-  @NotBlank (message = "o campo 'senha' é obrigatório e deve conter no máximo 19 caracteres, uma letra maiúscula e um caracter especial")@Size(max = 19)
-  @Column(nullable = false, length = 19) //tamanho da senha 
+  // A regra da senha (max 19 caracteres, 1 maiuscula, 1 especial) e validada no UsuarioService, antes do hash.
+  // No banco fica o hash BCrypt (60 caracteres). WRITE_ONLY: a senha entra no JSON, mas nunca sai nas respostas.
+  @NotBlank (message = "o campo 'senha' é obrigatório e deve conter no máximo 19 caracteres, uma letra maiúscula e um caracter especial")
+  @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+  @Column(nullable = false, length = 60)
   private String senha;
    
   @NotNull
@@ -60,12 +57,6 @@ public class Usuario {
   @Enumerated(value = EnumType.STRING) //os valores da lista enum sao string 
   private UsuarioStatus status;
 
- @JsonIgnoreProperties({"usuario", "responsavel"})
-@OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Tarefa> tarefas;
-
-@JsonIgnoreProperties({"responsavel", "tarefas"})
-@OneToMany(mappedBy = "responsavel", cascade = CascadeType.ALL)
-    private List<Projeto> projetos;
+ 
 
 }

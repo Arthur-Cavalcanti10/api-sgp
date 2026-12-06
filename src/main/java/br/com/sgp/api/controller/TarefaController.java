@@ -15,10 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sgp.api.enums.PrioridadeTarefa;
 import br.com.sgp.api.enums.TarefaStatus;
-import br.com.sgp.api.exception.TarefaNaoEncontradaException;
 import br.com.sgp.api.model.Tarefa;
 import br.com.sgp.api.service.TarefaService;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(value = "/tarefas")
@@ -40,9 +38,9 @@ public ResponseEntity<List<Tarefa>> buscarTarefaPeloStatus(@RequestParam TarefaS
 public ResponseEntity<Optional<Tarefa>> buscarTarefaPeloId(@PathVariable Long id){
   Optional<Tarefa> tarefaExiste = tarefaService.consultarTarefasPeloId(id);
   if(tarefaExiste.isEmpty()){
-    throw new TarefaNaoEncontradaException(id);
+    return ResponseEntity.notFound().build();
   }
-  return ResponseEntity.ok().body(tarefaExiste);
+  return ResponseEntity.ok().body(tarefaService.consultarTarefasPeloId(id));
 }
 //por prioridade
 @GetMapping("/busca/prioridade")
@@ -52,7 +50,7 @@ public ResponseEntity<List<Tarefa>> buscarPelaPrioridade(@RequestParam Prioridad
 
 //ADICIONAR TAREFA
 @PostMapping(value = "/cadastrar")
-public ResponseEntity<Tarefa> adicionarTarefa(@Valid @RequestBody Tarefa tarefa){
+public ResponseEntity<Tarefa> adicionarTarefa(@RequestBody Tarefa tarefa){
 return ResponseEntity.status(HttpStatus.CREATED).body(tarefaService.salvarTarefa(tarefa));
 }
 
@@ -61,7 +59,7 @@ return ResponseEntity.status(HttpStatus.CREATED).body(tarefaService.salvarTarefa
 public ResponseEntity<Void> removerTarefa(@PathVariable Long id){
   Optional<Tarefa> tarefaExiste = tarefaService.consultarTarefasPeloId(id);
   if (tarefaExiste.isEmpty()){
-    throw new TarefaNaoEncontradaException(id);
+    return ResponseEntity.notFound().build();
   }
   tarefaService.deletarTarefa(id);
   return ResponseEntity.noContent().build();
@@ -72,7 +70,7 @@ public ResponseEntity<Void> removerTarefa(@PathVariable Long id){
 public ResponseEntity<Tarefa> atualizarTarefa(@RequestBody Tarefa tarefa, @PathVariable Long id){
   Optional<Tarefa> tarefaExiste = tarefaService.consultarTarefasPeloId(id);
   if(tarefaExiste.isEmpty()){
-    throw new TarefaNaoEncontradaException(id);
+    return ResponseEntity.notFound().build();
   }
   tarefa.setId(id);
   return ResponseEntity.ok().body(tarefaService.salvarTarefa(tarefa));

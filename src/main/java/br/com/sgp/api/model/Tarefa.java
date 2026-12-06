@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import br.com.sgp.api.enums.PrioridadeTarefa;
 import br.com.sgp.api.enums.TarefaStatus;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -20,6 +21,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -31,7 +33,7 @@ public class Tarefa {
 @Column(nullable = false)
 private Long id;
 
-@NotBlank(message = "o campo 'titulo' é obrigatório")
+@NotBlank
 @Column(nullable = false)
 private String titulo;
 
@@ -46,7 +48,7 @@ private LocalDate dataCriacao;
 @Column(name = "data_conclusao", nullable = false)
 private LocalDate dataConclusao;
 
-@NotBlank
+@NotNull
 @Column(nullable = false)
 @Enumerated(value = EnumType.STRING)
 private TarefaStatus status;
@@ -56,12 +58,10 @@ private TarefaStatus status;
 @Enumerated(value = EnumType.STRING)
 private PrioridadeTarefa prioridade;
 
-@JsonIgnoreProperties({"tarefas", "responsavel"})
 @ManyToOne //varias tarefas podem ser atribuidas para um projeto
 @JoinColumn(nullable = false) //como é uma relação nao usamos o column, mas sim o JoinColumn
 private Projeto projeto;
 
-@JsonIgnoreProperties({"tarefas", "projetos"})
 @ManyToOne
-private Usuario usuario;
+public Usuario usuario;
 }

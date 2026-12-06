@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import br.com.sgp.api.enums.UsuarioStatus;
+import br.com.sgp.api.exception.SenhaInvalidaException;
 import br.com.sgp.api.model.Usuario;
 import br.com.sgp.api.repository.UsuarioRepository;
 import dto.UsuarioDTO;
@@ -16,10 +18,29 @@ import dto.UsuarioDTO;
 @Service
 public class UsuarioService {  //aqui implementaremos os metodos que usaremos no controller
    
+  private static final String REGRA_SENHA = "^(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{1,19}$";
+  private static final String MENSAGEM_SENHA = "A senha é obrigatória e deve ter no máximo 19 caracteres, uma letra maiúscula e um caractere especial.";
+
   @Autowired
    private UsuarioRepository usuarioRepository;
+  @Autowired
+   private PasswordEncoder passwordEncoder;
    //created e update
    public Usuario salvarUsuario(Usuario usuario){
+    String senhaDigitada = usuario.getSenha();
+    if (senhaDigitada == null || senhaDigitada.isBlank()) {
+      // edicao sem trocar a senha: mantem o hash que ja esta no banco
+      Usuario existente = usuario.getId() == null ? null : usuarioRepository.findById(usuario.getId()).orElse(null);
+      if (existente == null) {
+        throw new SenhaInvalidaException(MENSAGEM_SENHA);
+      }
+      usuario.setSenha(existente.getSenha());
+    } else {
+      if (!senhaDigitada.matches(REGRA_SENHA)) {
+        throw new SenhaInvalidaException(MENSAGEM_SENHA);
+      }
+      usuario.setSenha(passwordEncoder.encode(senhaDigitada));
+    }
     return usuarioRepository.save(usuario);
    }
    
